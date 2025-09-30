@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الدردشة الصوتية - LAN Voice Chat</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>جاري تحميل التطبيق...</h2>
+            <p>يرجى الانتظار</p>
+        </div>
+    </div>
+
+    <!-- الحاوي الرئيسي -->
+    <div id="app" class="app-container">
+        <!-- الهيدر -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-microphone-alt"></i>
+                    <h1>LAN Voice Chat</h1>
+                </div>
+                <div class="connection-status" id="connection-status">
+                    <span class="status-indicator offline"></span>
+                    <span class="status-text">غير متصل</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- شاشة الترحيب وإدخال الاسم -->
+            <div id="welcome-screen" class="screen active">
+                <div class="welcome-card">
+                    <div class="welcome-header">
+                        <i class="fas fa-users"></i>
+                        <h2>مرحباً بك في تطبيق الدردشة الصوتية</h2>
+                        <p>تطبيق دردشة صوتية جماعية يعمل على الشبكة المحلية فقط</p>
+                    </div>
+                    <form id="user-form" class="user-form">
+                        <div class="input-group">
+                            <label for="username">اسم المستخدم</label>
+                            <input type="text" id="username" placeholder="أدخل اسمك" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i>
+                            دخول
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- شاشة الغرف -->
+            <div id="rooms-screen" class="screen">
+                <div class="rooms-container">
+                    <div class="rooms-header">
+                        <h2>الغرف المتاحة</h2>
+                        <button id="create-room-btn" class="btn btn-success">
+                            <i class="fas fa-plus"></i>
+                            إنشاء غرفة جديدة
+                        </button>
+                    </div>
+                    
+                    <div class="rooms-grid" id="rooms-grid">
+                        <div class="no-rooms">
+                            <i class="fas fa-comments"></i>
+                            <h3>لا توجد غرف متاحة</h3>
+                            <p>كن أول من ينشئ غرفة دردشة!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شاشة الغرفة -->
+            <div id="room-screen" class="screen">
+                <div class="room-container">
+                    <div class="room-header">
+                        <div class="room-info">
+                            <h2 id="room-name">اسم الغرفة</h2>
+                            <span id="room-members-count" class="members-count">0 عضو</span>
+                        </div>
+                        <button id="leave-room-btn" class="btn btn-danger">
+                            <i class="fas fa-sign-out-alt"></i>
+                            مغادرة الغرفة
+                        </button>
+                    </div>
+
+                    <div class="room-content">
+                        <div class="members-section">
+                            <h3>الأعضاء المتصلين</h3>
+                            <div id="members-list" class="members-list">
+                                <!-- سيتم إضافة الأعضاء هنا ديناميكياً -->
+                            </div>
+                        </div>
+
+                        <div class="controls-section">
+                            <div class="audio-controls">
+                                <button id="mute-btn" class="control-btn mute-btn">
+                                    <i class="fas fa-microphone"></i>
+                                    <span>إيقاف المايك</span>
+                                </button>
+                                <button id="request-mic-btn" class="control-btn request-mic-btn" style="display: none;">
+                                    <i class="fas fa-microphone-slash"></i>
+                                    <span>تفعيل المايك</span>
+                                </button>
+                                <div class="volume-indicator">
+                                    <div class="volume-bars">
+                                        <div class="volume-bar"></div>
+                                        <div class="volume-bar"></div>
+                                        <div class="volume-bar"></div>
+                                        <div class="volume-bar"></div>
+                                        <div class="volume-bar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- نافذة إنشاء غرفة -->
+        <div id="create-room-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>إنشاء غرفة جديدة</h3>
+                    <button class="close-btn" id="close-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="create-room-form" class="modal-form">
+                    <div class="input-group">
+                        <label for="room-name-input">اسم الغرفة</label>
+                        <input type="text" id="room-name-input" placeholder="أدخل اسم الغرفة" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-create">إلغاء</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i>
+                            إنشاء الغرفة
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- رسائل التنبيه -->
+        <div id="notifications" class="notifications-container">
+            <!-- سيتم إضافة التنبيهات هنا ديناميكياً -->
+        </div>
+    </div>
+
+    <!-- المكتبات المطلوبة -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/webrtc.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+
